@@ -2,16 +2,16 @@ FROM ubuntu:26.04
 
 ENV DEBIAN_FRONTEND=noninteractive
 LABEL org.opencontainers.image.title="QSH-RunPodOS" \
-      org.opencontainers.image.description="Custom Pure-C Quantum-Secured OS for RunPod with PQC, Verbose Boot & XRDP"
+      org.opencontainers.image.description="Custom Pure-C Quantum-Secured OS for RunPod with PQC, XRDP, & Pre-loaded DistilBERT"
 
 RUN apt-get update && apt-get install -y \
     gcc libc6-dev libssl-dev openssl ca-certificates \
     xfce4 xfce4-goodies xfce4-terminal dbus-x11 xrdp \
-    sudo curl htop net-tools pciutils && \
+    sudo curl wget htop net-tools pciutils python3 python3-pip && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Brand OS Identity (/etc/os-release) as QSH-RunPodOS
-RUN printf 'NAME="QSH-RunPodOS"\nVERSION="3.2 LTS (Quantum-Secured Cloud OS)"\nID=qsh-runpodos\nID_LIKE=debian\nPRETTY_NAME="QSH-RunPodOS 3.2 LTS (Post-Quantum + XRDP)"\nVERSION_ID="3.2"\n' > /etc/os-release
+RUN printf 'NAME="QSH-RunPodOS"\nVERSION="3.3 LTS (Quantum-Secured Cloud OS + AI)"\nID=qsh-runpodos\nID_LIKE=debian\nPRETTY_NAME="QSH-RunPodOS 3.3 LTS (Post-Quantum + XRDP + DistilBERT)"\nVERSION_ID="3.3"\n' > /etc/os-release
 
 # Compile Pure-C PID-1 Boot Supervisor & Pure-C Mining/Wallet Core
 COPY qsh_init.c /tmp/qsh_init.c
@@ -20,10 +20,19 @@ RUN gcc -std=c17 -O3 /tmp/qsh_init.c -lcrypto -o /sbin/qsh_init && \
     gcc -std=c17 -O3 -pthread /tmp/qsh_mining_os.c -lcrypto -o /usr/local/bin/qsh_os && \
     rm -f /tmp/qsh_init.c /tmp/qsh_mining_os.c
 
+# Pre-load DistilBERT SST-2 Model Files (Step 5 Option 2 from RunPod Docs)
+RUN mkdir -p /app/models/distilbert-model && \
+    cd /app/models/distilbert-model && \
+    wget -q https://huggingface.co/distilbert-base-uncased-finetuned-sst-2-english/resolve/main/config.json && \
+    wget -q https://huggingface.co/distilbert-base-uncased-finetuned-sst-2-english/resolve/main/model.safetensors && \
+    wget -q https://huggingface.co/distilbert-base-uncased-finetuned-sst-2-english/resolve/main/tokenizer_config.json && \
+    wget -q https://huggingface.co/distilbert-base-uncased-finetuned-sst-2-english/resolve/main/vocab.txt
+
 # Configure XFCE4 Desktop & Auto-open QSH-OS Console on RDP Login
 RUN echo "xfce4-session" > /root/.xsession && \
     mkdir -p /root/.config/autostart && \
     printf "[Desktop Entry]\nType=Application\nName=QSH-OS Console\nExec=xfce4-terminal --maximize -e /usr/local/bin/qsh_os\n" > /root/.config/autostart/qsh-os.desktop
 
+COPY qsh_init.c /dev/null
 EXPOSE 3389 22
 ENTRYPOINT ["/sbin/qsh_init"]
