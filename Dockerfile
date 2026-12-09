@@ -25,7 +25,10 @@ COPY default_user_ca.pub /etc/ssh/qsh_ca/user_ca.pub
 # Pre-load DistilBERT SST-2 Model Files
 RUN mkdir -p /app/models/distilbert-model && \
     cd /app/models/distilbert-model && \
-    wget -q https://huggingface.co https://huggingface.co https://huggingface.co https://huggingface.co
+    wget -q https://huggingface.co/distilbert-base-uncased-finetuned-sst-2-english/resolve/main/config.json && \
+    wget -q https://huggingface.co/distilbert-base-uncased-finetuned-sst-2-english/resolve/main/model.safetensors && \
+    wget -q https://huggingface.co/distilbert-base-uncased-finetuned-sst-2-english/resolve/main/tokenizer_config.json && \
+    wget -q https://huggingface.co/distilbert-base-uncased-finetuned-sst-2-english/resolve/main/vocab.txt
 # Configure XFCE4 Desktop & Auto-open QSH-OS Console on RDP Login
 RUN echo "xfce4-session" > /root/.xsession && \
     mkdir -p /root/.config/autostart && \
