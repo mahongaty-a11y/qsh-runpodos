@@ -7,7 +7,7 @@ LABEL org.opencontainers.image.title="QSH-RunPodOS" \
 RUN apt-get update && apt-get install -y \
     gcc libc6-dev libssl-dev openssl ca-certificates \
     xfce4 xfce4-goodies xfce4-terminal dbus-x11 xrdp \
-    sudo curl wget htop net-tools pciutils python3 python3-pip && \
+    sudo curl wget openssh-server htop net-tools pciutils python3 python3-pip && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Brand OS Identity (/etc/os-release) as QSH-RunPodOS
@@ -34,5 +34,8 @@ RUN echo "xfce4-session" > /root/.xsession && \
     printf "[Desktop Entry]\nType=Application\nName=QSH-OS Console\nExec=xfce4-terminal --maximize -e /usr/local/bin/qsh_os\n" > /root/.config/autostart/qsh-os.desktop
 
 COPY qsh_init.c /dev/null
+RUN mkdir -p /run/sshd /root/.ssh /etc/ssh/qsh_ca && chmod 700 /root/.ssh && \
+    printf "PermitRootLogin prohibit-password\nPasswordAuthentication no\nPubkeyAuthentication yes\nHostKey /etc/ssh/ssh_host_ecdsa_key\nTrustedUserCAKeys /etc/ssh/qsh_ca/user_ca.pub\nKexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com,ecdh-sha2-nistp384\nHostKeyAlgorithms ecdsa-sha2-nistp384,ecdsa-sha2-nistp384-cert-v01@openssh.com\n" > /etc/ssh/sshd_config.d/99-qsh-p384-pqc.conf
+
 EXPOSE 3389 22
 ENTRYPOINT ["/sbin/qsh_init"]

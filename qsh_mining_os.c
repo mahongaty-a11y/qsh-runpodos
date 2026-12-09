@@ -92,7 +92,7 @@ static void *miner_worker(void *arg) {
 
 static void cmd_mine(int blocks) {
     int nthreads = (int)sysconf(_SC_NPROCESSORS_ONLN);
-    if (nthreads < 1) nthreads = 1;
+    if (nthreads < 1) nthreads = 1; if (nthreads > 16) nthreads = 16;
     printf("[QSH-MINER] Engaging %d threads (Difficulty: %d zeros | Reward: 50 QSH/block)\n", nthreads, state.difficulty);
 
     for (int b = 0; b < blocks; b++) {

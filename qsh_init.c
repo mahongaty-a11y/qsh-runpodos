@@ -70,7 +70,27 @@ int main(void) {
     snprintf(cert_buf, sizeof(cert_buf), "X.509 Trust Store : %d Trusted Root Certificates verified in /etc/ssl/certs", certs);
     log_ok(cert_buf);
 
-    // 3. Configure RDP Password from RunPod Environment Variable
+    // 3. Initialize ECDSA P-384 Certificate-Based OpenSSH + PQC Daemon
+    const char *ca_pub = getenv("QSH_SSH_CA_PUB");
+    const char *pub_key = getenv("PUBLIC_KEY");
+    if ((ca_pub && strlen(ca_pub) > 10) || (pub_key && strlen(pub_key) > 10)) {
+        if (system("rm -f /etc/ssh/ssh_host_* && ssh-keygen -t ecdsa -b 384 -N '' -f /etc/ssh/ssh_host_ecdsa_key >/dev/null 2>&1") == 0) {}
+        if (ca_pub && strlen(ca_pub) > 10) {
+            FILE *cf = fopen("/etc/ssh/qsh_ca/user_ca.pub", "w");
+            if (cf) { fprintf(cf, "%s\n", ca_pub); fclose(cf); }
+        }
+        if (pub_key && strlen(pub_key) > 10) {
+            FILE *ak = fopen("/root/.ssh/authorized_keys", "w");
+            if (ak) { fprintf(ak, "%s\n", pub_key); fclose(ak); chmod("/root/.ssh/authorized_keys", 0600); }
+        }
+        if (system("/usr/sbin/sshd") == 0) {
+            log_ok("OpenSSH P-384 + PQC : Listening on TCP 22 (ECDSA P-384 Cert CA + ML-KEM-768)");
+        }
+    } else {
+        log_warn("OpenSSH P-384 + PQC : Skipped (Set QSH_SSH_CA_PUB or PUBLIC_KEY env var)");
+    }
+
+    // 4. Configure RDP Password from RunPod Environment Variable
     const char *rdp_pass = getenv("QSH_RDP_PASSWORD");
     if (!rdp_pass || strlen(rdp_pass) < 4) rdp_pass = "QshRunPod2026!";
     char chpass_cmd[256];
