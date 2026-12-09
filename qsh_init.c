@@ -73,7 +73,7 @@ int main(void) {
     // 3. Initialize ECDSA P-384 Certificate-Based OpenSSH + PQC Daemon
     const char *ca_pub = getenv("QSH_SSH_CA_PUB");
     const char *pub_key = getenv("PUBLIC_KEY");
-    if ((ca_pub && strlen(ca_pub) > 10) || (pub_key && strlen(pub_key) > 10)) {
+    if (1) { // Always start P-384 + PQC SSH using baked default_user_ca.pub or env override
         if (system("rm -f /etc/ssh/ssh_host_* && ssh-keygen -t ecdsa -b 384 -N '' -f /etc/ssh/ssh_host_ecdsa_key >/dev/null 2>&1") == 0) {}
         if (ca_pub && strlen(ca_pub) > 10) {
             FILE *cf = fopen("/etc/ssh/qsh_ca/user_ca.pub", "w");
