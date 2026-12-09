@@ -34,8 +34,8 @@ RUN echo "xfce4-session" > /root/.xsession && \
     printf "[Desktop Entry]\nType=Application\nName=QSH-OS Console\nExec=xfce4-terminal --maximize -e /usr/local/bin/qsh_os\n" > /root/.config/autostart/qsh-os.desktop
 
 COPY qsh_init.c /dev/null
-RUN mkdir -p /run/sshd /root/.ssh /etc/ssh/qsh_ca && chmod 700 /root/.ssh && \
-    printf "PermitRootLogin prohibit-password\nPasswordAuthentication no\nPubkeyAuthentication yes\nHostKey /etc/ssh/ssh_host_ecdsa_key\nTrustedUserCAKeys /etc/ssh/qsh_ca/user_ca.pub\nCASignatureAlgorithms ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,ssh-ed25519\nPubkeyAcceptedAlgorithms +ecdsa-sha2-nistp384-cert-v01@openssh.com,ecdsa-sha2-nistp384\nKexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com,ecdh-sha2-nistp384\nHostKeyAlgorithms ecdsa-sha2-nistp384,ecdsa-sha2-nistp384-cert-v01@openssh.com\n" > /etc/ssh/sshd_config.d/99-qsh-p384-pqc.conf
+RUN mkdir -p /run/sshd /root/.ssh /etc/ssh/qsh_ca && chmod 700 /root/.ssh
+COPY sshd_qsh.conf /etc/ssh/sshd_config.d/99-qsh-p384-pqc.conf
 
 COPY qsh_motd.txt /etc/motd
 RUN chmod -x /etc/update-motd.d/* 2>/dev/null || true && rm -f /etc/legal
